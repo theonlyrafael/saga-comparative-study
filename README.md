@@ -1,6 +1,6 @@
 # saga-comparative-study
 
-Estudo comparativo de Sagas para a compra simulada de um ativo. O desenvolvimento está na modalidade orquestrada. O POST registra a ordem como `RECEBIDA`. Depois da liquidação e das efetivações de saldo e custódia, o GET retorna `LIQUIDADA` com o identificador da liquidação.
+Estudo comparativo de Sagas para a compra simulada de um ativo. A modalidade orquestrada está implementada e validada. O POST registra a ordem como `RECEBIDA`. Depois da liquidação e das efetivações de saldo e custódia, o GET retorna `LIQUIDADA` com o identificador da liquidação.
 
 ## Progresso da Saga orquestrada
 
@@ -36,13 +36,22 @@ Estudo comparativo de Sagas para a compra simulada de um ativo. O desenvolviment
 - [x] Versionar os dados de catálogo, saldo e estoque por cenário.
 - [x] Persistir o estado do orquestrador e validar o fluxo do POST até o GET da ordem `LIQUIDADA`.
 
-**Próximas entregas**
+**Compensação e recuperação · 4/4**
 
-- [ ] Compensar reservas antes da liquidação e retomar efetivações pendentes após reinício.
-- [ ] Completar tracing e métricas de convergência, compensação e latência.
-- [ ] Executar os cenários C1–C6 e verificar os invariantes da Saga de ponta a ponta.
-- [ ] Executar o piloto com carga e configurações reproduzíveis.
+- [x] Liberar o saldo após recusa de ativo e aguardar a confirmação antes de rejeitar a ordem.
+- [x] Liberar primeiro o ativo e depois o saldo quando a liquidação for negada com ausência de commit comprovada.
+- [x] Reconciliar operações com prazo expirado e reenviar comandos pendentes com o mesmo identificador.
+- [x] Retomar efetivações pendentes após reinício quando a liquidação já estiver confirmada.
 
-A modalidade coreografada está prevista para depois da validação da orquestrada.
+**Observabilidade**
+
+- [x] Rastrear a ordem nos cinco serviços e medir latência, compensação e convergência.
+
+**Validação de ponta a ponta**
+
+- [x] Executar os seis cenários de falha e conferir ordens, saldo, custódia, liquidação e Saga. [Resultados C1–C6](docs/cenarios-de-falha.md)
+- [x] Executar o piloto de carga e registrar os patamares, as latências e a consistência das compras. [Relatório do piloto](experimentos/orquestrada/piloto/relatorio.md)
+
+A próxima implementação do estudo é a Saga coreografada.
 
 [Histórico e resultados dos testes](docs/progress.md) · [Guia de execução local](docs/execucao-local.md) · [Especificação técnica](docs/specifications/orchestrated-saga-specification.pdf)
